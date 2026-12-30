@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopFlow TH - หน้าร้านสำหรับลูกค้า</title>
+    <title>TOMMYSHOP - หน้าร้านสำหรับลูกค้า</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt -->
@@ -14,7 +14,12 @@
         body {
             font-family: 'Prompt', sans-serif;
             background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
             color: #1e293b;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -24,56 +29,72 @@
             to { transform: translateX(0); opacity: 1; }
         }
         .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+        .product-card {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(99, 102, 241, 0.35);
+            box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.14);
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-24 sm:pb-6">
 
     <!-- Top Navigation Bar (Customer Storefront Only) -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <!-- Brand -->
                 <div class="flex items-center gap-2.5">
-                    <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                    <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-500/25">
                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg font-bold text-slate-900 leading-tight">ShopFlow TH</h1>
+                        <h1 class="text-lg font-bold bg-gradient-to-r from-slate-900 to-indigo-700 bg-clip-text text-transparent leading-tight">TOMMYSHOP</h1>
                         <p class="text-[11px] text-slate-500 -mt-0.5">เลือกซื้อสินค้าออนไลน์</p>
                     </div>
                 </div>
 
                 <!-- Cart Button -->
-                <button onclick="openCart()" class="relative flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 font-medium text-sm transition">
+                <button onclick="openCart()" class="relative flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 border border-indigo-200/70 rounded-xl hover:from-indigo-100 hover:to-violet-100 font-semibold text-sm transition shadow-sm">
                     <i data-lucide="shopping-cart" class="w-4 h-4"></i>
                     <span>ตะกร้า</span>
-                    <span id="cart-badge" class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full hidden">0</span>
+                    <span id="cart-badge" class="bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold px-2 py-0.5 rounded-full hidden shadow-sm">0</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <!-- Banner / Filter Bar -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-xl font-bold text-slate-900">เลือกซื้อสินค้า</h2>
-                <p class="text-sm text-slate-500">เลือกสินค้าใส่ตะกร้า กรอกที่อยู่จัดส่ง และชำระเงินได้ทันที</p>
+        <div class="bg-white/95 p-3.5 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">เลือกซื้อสินค้า</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เลือกสินค้าใส่ตะกร้า กรอกที่อยู่จัดส่ง และชำระเงินได้ทันที</p>
+                </div>
+                <button type="button" id="refresh-btn" onclick="refreshProducts()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 rounded-xl text-xs font-semibold transition shrink-0 shadow-2xs">
+                    <span id="refresh-icon-wrap" class="inline-flex items-center justify-center">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </span>
+                    <span>รีเฟรช</span>
+                </button>
             </div>
-            <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+            <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full lg:w-auto">
                 <div class="relative flex-1 sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="store-search" oninput="renderStore()" placeholder="ค้นหาชื่อสินค้า..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                 </div>
-                <select id="store-category-filter" onchange="renderStore()" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                <select id="store-category-filter" onchange="renderStore()" class="w-full sm:w-auto px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
                     <option value="ALL">ทุกหมวดหมู่</option>
                 </select>
             </div>
         </div>
 
         <!-- Product Grid -->
-        <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="store-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
 
         <!-- Empty State -->
         <div id="store-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
@@ -85,10 +106,21 @@
         </div>
     </main>
 
+    <!-- Mobile Sticky Cart Bar -->
+    <div id="mobile-cart-bar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 shadow-lg hidden">
+        <button type="button" onclick="openCart()" class="w-full py-3 px-4 bg-indigo-600 active:bg-indigo-700 text-white rounded-xl font-semibold text-sm flex items-center justify-between shadow-sm transition">
+            <span class="inline-flex items-center gap-2">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                <span>ดูตะกร้า (<span id="mobile-cart-qty">0</span> ชิ้น)</span>
+            </span>
+            <span id="mobile-cart-total" class="font-bold">฿0</span>
+        </button>
+    </div>
+
     <!-- CART POPUP MODAL -->
-    <div id="cart-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeCart()"></div>
-        <div class="relative w-full max-w-lg max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div class="relative w-full max-w-lg max-h-[92vh] sm:max-h-[90vh] bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
                     <i data-lucide="shopping-cart" class="w-5 h-5 text-indigo-600"></i>
@@ -249,7 +281,23 @@
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+    <!-- IMAGE PREVIEW MODAL -->
+    <div id="image-preview-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm" onclick="closeImagePreview()"></div>
+        <div class="relative max-w-4xl w-full max-h-[88vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-white">
+                <h3 id="image-preview-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">ตัวอย่างรูปภาพสินค้า</h3>
+                <button type="button" onclick="closeImagePreview()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-900/5 p-4 flex items-center justify-center overflow-auto">
+                <img id="image-preview-img" src="" alt="" class="max-h-[72vh] w-auto max-w-full object-contain rounded-xl shadow-sm bg-white">
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-20 sm:bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 items-stretch sm:items-end"></div>
 
     <script>
         const STORAGE_PRODUCTS = 'shopflow_products_v1';
@@ -272,18 +320,40 @@
         let categories = [...DEFAULT_CATEGORIES];
         let cart = [];
         let shippingInfo = { name: '', phone: '', address: '' };
+        let isRefreshingProducts = false;
+
+        function setRefreshSpinning(spinning) {
+            const btn = document.getElementById('refresh-btn');
+            const wrap = document.getElementById('refresh-icon-wrap');
+            if (btn) btn.disabled = spinning;
+            if (wrap) wrap.classList.toggle('animate-spin', spinning);
+        }
+
+        async function refreshProducts() {
+            if (isRefreshingProducts) return;
+            isRefreshingProducts = true;
+            setRefreshSpinning(true);
+            try {
+                const synced = await loadFromSheets();
+                populateCategoryFilter();
+                renderStore();
+                lucide.createIcons();
+                if (synced) {
+                    showToast(`อัปเดตข้อมูลสินค้าล่าสุดแล้ว (${products.length} รายการ)`, 'success');
+                } else {
+                    showToast('ไม่สามารถซิงค์ข้อมูลจากชีตได้ กำลังแสดงข้อมูลล่าสุดในเครื่อง', 'warning');
+                }
+            } catch (err) {
+                console.warn(err);
+                showToast('เกิดข้อผิดพลาดระหว่างรีเฟรชข้อมูล', 'error');
+            } finally {
+                isRefreshingProducts = false;
+                setRefreshSpinning(false);
+            }
+        }
 
         function generateDefaultProducts() {
-            return [
-                { id: 'P101', name: 'หูฟังไร้สาย TWS Pro', category: 'อิเล็กทรอนิกส์', price: 890, stock: 18, image: '' },
-                { id: 'P102', name: 'เสื้อยืด Cotton Oversize', category: 'เสื้อผ้าและแฟชั่น', price: 290, stock: 32, image: '' },
-                { id: 'P103', name: 'กาแฟดริปคั่วกลาง (10 ซอง)', category: 'อาหารและเครื่องดื่ม', price: 250, stock: 4, image: '' },
-                { id: 'P104', name: 'แก้วเก็บความเย็น 500ml', category: 'ของใช้ในบ้าน', price: 390, stock: 15, image: '' },
-                { id: 'P105', name: 'เซรั่มบำรุงผิว Vitamin C', category: 'สุขภาพและความงาม', price: 450, stock: 3, image: '' },
-                { id: 'P106', name: 'คีย์บอร์ดไร้สาย Mini', category: 'อิเล็กทรอนิกส์', price: 1190, stock: 8, image: '' },
-                { id: 'P107', name: 'กระเป๋าผ้าแคนวาสมินิมอล', category: 'เสื้อผ้าและแฟชั่น', price: 199, stock: 0, image: '' },
-                { id: 'P108', name: 'ชาเขียวมัทฉะออร์แกนิค', category: 'อาหารและเครื่องดื่ม', price: 320, stock: 22, image: '' }
-            ];
+            return [];
         }
 
         function loadData() {
@@ -291,13 +361,13 @@
                 const storedP = localStorage.getItem(STORAGE_PRODUCTS);
                 const storedO = localStorage.getItem(STORAGE_ORDERS);
                 const storedC = localStorage.getItem(STORAGE_CATEGORIES);
-                products = storedP ? JSON.parse(storedP) : generateDefaultProducts();
+                products = storedP ? JSON.parse(storedP) : [];
                 orders = storedO ? JSON.parse(storedO) : [];
                 const parsedCats = storedC ? JSON.parse(storedC) : DEFAULT_CATEGORIES;
                 categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(Array.isArray(parsedCats) ? parsedCats : []), ...products.map(p => p.category).filter(Boolean)]));
                 if (!storedP) localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
             } catch (e) {
-                products = generateDefaultProducts();
+                products = [];
                 orders = [];
                 categories = [...DEFAULT_CATEGORIES];
             }
@@ -360,8 +430,10 @@
         function getProductMediaHTML(product, heightClass = 'h-44') {
             const style = CATEGORY_STYLES[product.category] || { emoji: '📦', bg: 'from-slate-100 to-slate-200' };
             if (product.image && product.image.trim() !== '') {
-                return `<div class="${heightClass} w-full bg-slate-100 overflow-hidden relative">
-                    <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full bg-gradient-to-br ${style.bg} flex items-center justify-center text-5xl\\'>${style.emoji}</div>'">
+                const safeSrc = encodeURIComponent(product.image);
+                const safeTitle = encodeURIComponent(product.name || 'รูปภาพสินค้า');
+                return `<div onclick="openImagePreview(decodeURIComponent('${safeSrc}'), decodeURIComponent('${safeTitle}'))" class="${heightClass} w-full bg-slate-100 overflow-hidden relative cursor-zoom-in group">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full bg-gradient-to-br ${style.bg} flex items-center justify-center text-5xl\\'>${style.emoji}</div>'">
                 </div>`;
             }
             return `<div class="${heightClass} w-full bg-gradient-to-br ${style.bg} flex items-center justify-center text-5xl select-none">${style.emoji}</div>`;
@@ -370,11 +442,33 @@
         function getProductThumbHTML(product, sizeClass = 'w-14 h-14', textClass = 'text-2xl') {
             const style = CATEGORY_STYLES[product.category] || { emoji: '📦', bg: 'from-slate-100 to-slate-200' };
             if (product.image && product.image.trim() !== '') {
-                return `<div class="${sizeClass} rounded-lg bg-slate-100 overflow-hidden shrink-0">
+                const safeSrc = encodeURIComponent(product.image);
+                const safeTitle = encodeURIComponent(product.name || 'รูปภาพสินค้า');
+                return `<div onclick="openImagePreview(decodeURIComponent('${safeSrc}'), decodeURIComponent('${safeTitle}'))" class="${sizeClass} rounded-lg bg-slate-100 overflow-hidden shrink-0 cursor-zoom-in">
                     <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full bg-gradient-to-br ${style.bg} flex items-center justify-center ${textClass}\\'>${style.emoji}</div>'">
                 </div>`;
             }
             return `<div class="${sizeClass} rounded-lg bg-gradient-to-br ${style.bg} flex items-center justify-center ${textClass} shrink-0">${style.emoji}</div>`;
+        }
+
+        function openImagePreview(src, title = 'ตัวอย่างรูปภาพสินค้า') {
+            if (!src) return;
+            const modal = document.getElementById('image-preview-modal');
+            const img = document.getElementById('image-preview-img');
+            const titleEl = document.getElementById('image-preview-title');
+            if (!modal || !img) return;
+            img.src = src;
+            img.alt = title;
+            if (titleEl) titleEl.textContent = title;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeImagePreview() {
+            const modal = document.getElementById('image-preview-modal');
+            const img = document.getElementById('image-preview-img');
+            if (modal) modal.classList.add('hidden');
+            if (img) img.src = '';
         }
 
         function populateCategoryFilter() {
@@ -387,9 +481,22 @@
 
         function updateBadges() {
             const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            const totalPrice = cart.reduce((s, i) => {
+                const p = products.find(pr => pr.id === i.productId);
+                return s + (p ? p.price * i.qty : 0);
+            }, 0);
             const el = document.getElementById('cart-badge');
             el.textContent = totalQty;
             el.classList.toggle('hidden', totalQty === 0);
+
+            const mobileBar = document.getElementById('mobile-cart-bar');
+            const mobileQty = document.getElementById('mobile-cart-qty');
+            const mobileTotal = document.getElementById('mobile-cart-total');
+            if (mobileBar && mobileQty && mobileTotal) {
+                mobileQty.textContent = totalQty;
+                mobileTotal.textContent = formatTHB(totalPrice);
+                mobileBar.classList.toggle('hidden', totalQty === 0);
+            }
         }
 
         function renderStore() {
@@ -409,20 +516,20 @@
                 const style = CATEGORY_STYLES[p.category] || { badge: 'bg-slate-100 text-slate-700' };
                 const isOut = p.stock <= 0;
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                        <div class="relative">
-                            ${getProductMediaHTML(p, 'h-44')}
-                            <span class="absolute top-3 left-3 text-[11px] font-medium px-2.5 py-1 rounded-full ${style.badge} shadow-sm bg-white/90">${p.category}</span>
+                    <div class="product-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm flex flex-col">
+                        <div class="relative bg-slate-50/70">
+                            ${getProductMediaHTML(p, 'h-32 sm:h-44')}
+                            <span class="absolute top-2 left-2 sm:top-3 sm:left-3 text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 sm:py-1 rounded-full ${style.badge} shadow-xs backdrop-blur-xs bg-white/95 border border-white/60 max-w-[85%] truncate">${p.category}</span>
                         </div>
-                        <div class="p-4 flex-1 flex flex-col">
-                            <h3 class="font-semibold text-slate-900 leading-snug line-clamp-2 mb-2">${p.name}</h3>
-                            <div class="mt-auto space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xl font-bold text-indigo-600">${formatTHB(p.price)}</span>
-                                    ${isOut ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">สินค้าหมด</span>' : ''}
+                        <div class="p-3 sm:p-4 flex-1 flex flex-col">
+                            <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-snug line-clamp-2 mb-2">${p.name}</h3>
+                            <div class="mt-auto space-y-2.5 sm:space-y-3">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-base sm:text-xl font-bold text-indigo-600">${formatTHB(p.price)}</span>
+                                    ${isOut ? '<span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 shrink-0">หมด</span>' : ''}
                                 </div>
                                 <button onclick="addToCart('${p.id}')" ${isOut ? 'disabled' : ''}
-                                    class="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition ${isOut ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
+                                    class="w-full py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2 transition ${isOut ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-sm shadow-indigo-500/20'}">
                                     <i data-lucide="${isOut ? 'ban' : 'shopping-cart'}" class="w-4 h-4"></i>
                                     <span>${isOut ? 'สินค้าหมดสต็อก' : 'เพิ่มลงตะกร้า'}</span>
                                 </button>
